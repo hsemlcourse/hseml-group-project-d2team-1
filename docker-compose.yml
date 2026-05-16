@@ -1,0 +1,23 @@
+services:
+  train:
+    build: .
+    command: python src/experiments.py
+    volumes:
+      - ./models:/app/models
+      - ./report:/app/report
+
+  preprocess:
+    build: .
+    command: python src/preprocessing.py
+    volumes:
+      - ./data:/app/data
+
+  dimensionality:
+    build: .
+    command: python src/dimensionality.py
+    volumes:
+      - ./report:/app/report
+
+  lint:
+    build: .
+    command: sh -c "ruff check src/ && flake8 src/"
