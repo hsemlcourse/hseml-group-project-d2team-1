@@ -19,17 +19,14 @@ log = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parents[1]
 APP_DIR = Path(__file__).resolve().parent
 
-# Путь к модели можно переопределить переменной окружения MODEL_PATH.
 MODEL_PATH = Path(os.getenv("MODEL_PATH", BASE_DIR / "models" / "best_model.pkl"))
 OPTIONS_PATH = APP_DIR / "options.json"
 
-# Колонки в порядке, который ожидает обученный pipeline.
 FEATURE_ORDER = [
     "online_order", "book_table", "rate", "votes",
     "location", "rest_type", "cuisines", "listed_in_type", "listed_in_city",
 ]
 
-# Загружаемые при старте артефакты.
 _model = None
 _options: dict = {}
 
@@ -118,7 +115,6 @@ def index() -> HTMLResponse:
     return HTMLResponse(html_path.read_text(encoding="utf-8"))
 
 
-# Статика (CSS/JS), если понадобится отдавать файлы напрямую.
 _static_dir = APP_DIR / "static"
 if _static_dir.exists():
     app.mount("/static", StaticFiles(directory=_static_dir), name="static")
