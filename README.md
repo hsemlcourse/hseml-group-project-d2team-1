@@ -42,10 +42,15 @@
 │   ├── modeling.py             # Baseline-модель
 │   ├── experiments.py          # Продвинутые модели и ансамбли
 │   └── dimensionality.py       # Уменьшение размерности
+├── app/                        # FastAPI-сервис предсказаний
+│   ├── main.py                 # Эндпоинты API + веб-интерфейс
+│   ├── schemas.py              # Pydantic-схемы запроса/ответа
+│   ├── options.json            # Значения категорий для формы
+│   └── static/index.html       # Веб-интерфейс
 ├── tests/
 │   └── test.py
-├── Dockerfile                  # Docker-образ для запуска пайплайна
-├── docker-compose.yml          # Сервисы: train, preprocess, lint
+├── Dockerfile                  # Docker-образ (API + пайплайн)
+├── docker-compose.yml          # Сервисы: api, train, preprocess, lint
 ├── pyproject.toml              # Конфигурация ruff, flake8, pytest
 ├── requirements.txt            # Зависимости с версиями
 ├── setup.cfg                   # Flake8 конфигурация
@@ -90,6 +95,63 @@ docker compose run dimensionality
 # Линтинг (ruff + flake8)
 docker compose run lint
 ```
+
+## Сервис предсказаний (FastAPI + веб-интерфейс)
+
+Веб-интерфейс и REST API для предсказания среднего чека по характеристикам
+заведения. Использует обученную модель `models/best_model.pkl`.
+
+### Запуск через Docker (рекомендуется)
+
+```bash
+# Поднять сервис (образ собирается автоматически)
+docker compose up api
+# Веб-интерфейс:  http://localhost:8000
+# Swagger UI:     http://localhost:8000/docs
+```
+
+> Перед запуском нужна обученная модель `models/best_model.pkl`
+> (`docker compose run train` или `python src/experiments.py`).
+
+### Запуск локально
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+### Эндпоинты
+
+| Метод | Путь           | Назначение                                  |
+|-------|----------------|---------------------------------------------|
+| GET   | `/`            | Веб-форма для ввода признаков и предсказания |
+| GET   | `/docs`        | Swagger UI (интерактивная документация API) |
+| GET   | `/health`      | Статус сервиса и факт загрузки модели       |
+| GET   | `/api/options` | Списки значений категориальных признаков    |
+| POST  | `/predict`     | Предсказание чека по JSON с признаками      |
+
+### Пример запроса к API
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "online_order": 1,
+    "book_table": 1,
+    "rate": 4.1,
+    "votes": 775,
+    "location": "Koramangala 5th Block",
+    "rest_type": "Casual Dining",
+    "cuisines": "North Indian, Chinese",
+    "listed_in_type": "Dine-out",
+    "listed_in_city": "Koramangala 5th Block"
+  }'
+# → {"approx_cost": 1056.16, "currency": "INR", "model": "best_model.pkl"}
+```
+
+Признаки совпадают с признаками обучения модели (`src/experiments.py`):
+числовые `online_order`, `book_table`, `rate`, `votes` и категориальные
+`location`, `rest_type`, `cuisines`, `listed_in_type`, `listed_in_city`.
 
 ## Данные
 

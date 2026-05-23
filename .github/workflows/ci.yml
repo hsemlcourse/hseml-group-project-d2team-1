@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint:
-    name: Ruff Linting
+    name: Linting (Ruff + Flake8)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,8 +19,11 @@ jobs:
           python-version: "3.10"
           cache: "pip"
 
-      - name: Install ruff
-        run: pip install ruff
+      - name: Install linters
+        run: pip install ruff flake8
 
-      - name: Run ruff on src/
-        run: ruff check src/ --line-length 120
+      - name: Run ruff
+        run: ruff check src/
+
+      - name: Run flake8
+        run: flake8 src/

@@ -1,0 +1,19 @@
+# Большие исходные данные — не нужны в образе
+data/raw/*.csv
+data/raw/*.zip
+data/raw/*.json
+data/raw/*.parquet
+
+# Кэши и окружения
+.git
+.github
+.venv
+__pycache__/
+*.pyc
+.ruff_cache
+.pytest_cache
+notebooks/
+report/
+presentation/
+tests/
+*.md

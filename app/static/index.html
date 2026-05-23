@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Предсказание среднего чека · Бангалор</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --card: #1a1f35;
+      --accent: #ff6b35;
+      --accent-2: #4472c4;
+      --text: #e7e9f0;
+      --muted: #9aa0b4;
+      --border: #2a3050;
+      --ok: #27ae60;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, #232a4d 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    header h1 { font-size: 1.7rem; margin: 0 0 6px; }
+    header p { color: var(--muted); margin: 0 0 24px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 20px;
+    }
+    @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      background: #11152a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: .95rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent-2); }
+    .toggle-row { display: flex; gap: 16px; }
+    .toggle-row .field { flex: 1; }
+    .actions { margin-top: 24px; display: flex; gap: 12px; align-items: center; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform .05s ease, opacity .2s;
+    }
+    button:hover { opacity: .92; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .result {
+      margin-top: 24px;
+      padding: 20px 24px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, rgba(39,174,96,.12), rgba(68,114,196,.12));
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .result.show { display: block; }
+    .result .price { font-size: 2.4rem; font-weight: 700; color: var(--ok); }
+    .result .sub { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+    .error { color: #ff6b6b; margin-top: 16px; font-size: .9rem; }
+    footer { color: var(--muted); font-size: .8rem; margin-top: 24px; text-align: center; }
+    a { color: var(--accent-2); }
+    .hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Средний чек в ресторанах Бангалора</h1>
+      <p>Введите характеристики заведения — модель предскажет примерную стоимость обеда на двоих (₹).</p>
+    </header>
+
+    <div class="card">
+      <form id="form">
+        <div class="grid">
+          <div class="field">
+            <label for="rate">Рейтинг (0–5)</label>
+            <input type="number" id="rate" name="rate" min="0" max="5" step="0.1" value="3.7">
+          </div>
+          <div class="field">
+            <label for="votes">Кол-во отзывов (votes)</label>
+            <input type="number" id="votes" name="votes" min="0" step="1" value="41">
+          </div>
+
+          <div class="field">
+            <label for="location">Район (location)</label>
+            <select id="location" name="location"></select>
+          </div>
+          <div class="field">
+            <label for="listed_in_city">Зона листинга (city)</label>
+            <select id="listed_in_city" name="listed_in_city"></select>
+          </div>
+
+          <div class="field">
+            <label for="rest_type">Тип ресторана</label>
+            <select id="rest_type" name="rest_type"></select>
+          </div>
+          <div class="field">
+            <label for="listed_in_type">Категория листинга</label>
+            <select id="listed_in_type" name="listed_in_type"></select>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="cuisines">Кухни (cuisines)</label>
+            <input list="cuisines-list" id="cuisines" name="cuisines" value="North Indian" autocomplete="off">
+            <datalist id="cuisines-list"></datalist>
+            <div class="hint">Можно выбрать из списка или ввести своё, напр.: «North Indian, Chinese»</div>
+          </div>
+
+          <div class="field toggle-row" style="grid-column: 1 / -1;">
+            <div class="field">
+              <label for="online_order">Онлайн-заказы</label>
+              <select id="online_order" name="online_order">
+                <option value="1">Да</option>
+                <option value="0">Нет</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="book_table">Бронь столика</label>
+              <select id="book_table" name="book_table">
+                <option value="0">Нет</option>
+                <option value="1">Да</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit">Предсказать чек</button>
+          <span class="sub" id="status"></span>
+        </div>
+      </form>
+
+      <div class="result" id="result">
+        <div class="price" id="price">—</div>
+        <div class="sub" id="result-sub"></div>
+      </div>
+      <div class="error" id="error"></div>
+    </div>
+
+    <footer>
+      Модель: HistGradientBoostingRegressor · Датасет: Zomato Bangalore ·
+      <a href="/docs">Swagger API</a>
+    </footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function fillSelect(el, values, selected) {
+      el.innerHTML = "";
+      for (const v of values) {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = v;
+        if (v === selected) opt.selected = true;
+        el.appendChild(opt);
+      }
+    }
+
+    async function init() {
+      try {
+        const opts = await (await fetch("/api/options")).json();
+        const d = opts.defaults || {};
+        fillSelect($("location"), opts.location || [], d.location);
+        fillSelect($("listed_in_city"), opts.listed_in_city || [], d.listed_in_city);
+        fillSelect($("rest_type"), opts.rest_type || [], d.rest_type);
+        fillSelect($("listed_in_type"), opts.listed_in_type || [], d.listed_in_type);
+
+        const dl = $("cuisines-list");
+        dl.innerHTML = "";
+        for (const c of (opts.cuisines || [])) {
+          const o = document.createElement("option");
+          o.value = c; dl.appendChild(o);
+        }
+        if (d.cuisines) $("cuisines").value = d.cuisines;
+        if (d.rate != null) $("rate").value = d.rate;
+        if (d.votes != null) $("votes").value = d.votes;
+        if (d.online_order != null) $("online_order").value = String(d.online_order);
+        if (d.book_table != null) $("book_table").value = String(d.book_table);
+      } catch (e) {
+        $("error").textContent = "Не удалось загрузить опции формы: " + e;
+      }
+    }
+
+    $("form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      $("error").textContent = "";
+      $("status").textContent = "Считаю…";
+      $("submit").disabled = true;
+
+      const payload = {
+        online_order: parseInt($("online_order").value, 10),
+        book_table: parseInt($("book_table").value, 10),
+        rate: parseFloat($("rate").value),
+        votes: parseInt($("votes").value, 10),
+        location: $("location").value,
+        rest_type: $("rest_type").value,
+        cuisines: $("cuisines").value,
+        listed_in_type: $("listed_in_type").value,
+        listed_in_city: $("listed_in_city").value,
+      };
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || ("HTTP " + res.status));
+        }
+        const data = await res.json();
+        $("price").textContent = "₹ " + Math.round(data.approx_cost).toLocaleString("en-IN");
+        $("result-sub").textContent =
+          "Примерная стоимость обеда на двоих · модель: " + data.model;
+        $("result").classList.add("show");
+      } catch (e) {
+        $("error").textContent = "Ошибка: " + e.message;
+      } finally {
+        $("status").textContent = "";
+        $("submit").disabled = false;
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
