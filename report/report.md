@@ -206,6 +206,10 @@ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
 ![Веб-интерфейс](images/web_ui.png)
 ![Swagger UI](images/swagger.png)
 
+**Демо-видео работы сервиса:** [web_demo.mp4](web_demo.mp4)
+
+https://github.com/timoxa5651/hseml-group-project-d2team-1/raw/cp3/report/web_demo.mp4
+
 ---
 
 ## 8. Заключение и выводы
