@@ -1,0 +1,35 @@
+services:
+  # FastAPI-сервис предсказаний + веб-интерфейс.
+  # Запуск:  docker compose up api   →  http://localhost:8000
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+    environment:
+      - MODEL_PATH=/app/models/best_model.pkl
+    restart: unless-stopped
+
+  train:
+    build: .
+    command: python src/experiments.py
+    volumes:
+      - ./models:/app/models
+      - ./report:/app/report
+
+  preprocess:
+    build: .
+    command: python src/preprocessing.py
+    volumes:
+      - ./data:/app/data
+
+  dimensionality:
+    build: .
+    command: python src/dimensionality.py
+    volumes:
+      - ./report:/app/report
+
+  lint:
+    build: .
+    command: sh -c "ruff check src/ && flake8 src/"
